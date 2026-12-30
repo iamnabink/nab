@@ -7,7 +7,7 @@ struct HotKey: Codable, Equatable {
     var key: String
 
     static let folders = HotKey(code: UInt32(kVK_Space), modifiers: UInt32(controlKey | optionKey), key: "Space")
-    static let clipboard = HotKey(code: UInt32(kVK_ANSI_V), modifiers: UInt32(controlKey | optionKey), key: "V")
+    static let clipboard = HotKey(code: UInt32(kVK_ANSI_C), modifiers: UInt32(cmdKey | shiftKey), key: "C")
 
     init(code: UInt32, modifiers: UInt32, key: String) {
         self.code = code
