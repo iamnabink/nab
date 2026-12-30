@@ -47,8 +47,8 @@ enum Snapshot {
         render(clips, folder.appendingPathComponent("clipboard-ask.png"), dark: false, pasteAllowed: false)
         render(SettingsView(
             preferences: clips.preferences, historyAvailable: true, clipboardBlocked: { false },
-            expiredCount: { _ in 0 }, clearHistory: {}, reindex: {}),
-            size: NSSize(width: 460, height: 620), folder.appendingPathComponent("settings.png"), dark: false)
+            expiredCount: { _ in 0 }, clearHistory: { _ in }, reindex: {}),
+            size: NSSize(width: 460, height: 690), folder.appendingPathComponent("settings.png"), dark: false)
         for kind in [ClipKind.image, .color, .file] {
             clips.selection = clips.clips.firstIndex { $0.kind == kind } ?? 0
             render(clips, folder.appendingPathComponent("clipboard-\(kind.rawValue).png"), dark: kind != .file)

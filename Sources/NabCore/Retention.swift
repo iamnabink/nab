@@ -2,14 +2,15 @@ import Foundation
 
 /// How long unpinned clipboard items are kept after they were last copied.
 public enum Retention: String, CaseIterable, Sendable {
-    case day, week, month, threeMonths, forever
+    case day, week, month, threeMonths, year, forever
 
     public var label: String {
         switch self {
-        case .day: "1 day"
+        case .day: "24 hours"
         case .week: "1 week"
         case .month: "1 month"
         case .threeMonths: "3 months"
+        case .year: "1 year"
         case .forever: "Forever"
         }
     }
@@ -22,6 +23,7 @@ public enum Retention: String, CaseIterable, Sendable {
         case .week: days = 7
         case .month: days = 30
         case .threeMonths: days = 90
+        case .year: days = 365
         case .forever: return nil
         }
         return now.addingTimeInterval(-days * 86_400)

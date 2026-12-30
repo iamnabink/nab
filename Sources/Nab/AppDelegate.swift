@@ -66,7 +66,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item("Clipboard  \(preferences.clipboardKey.label)", #selector(showClipboard))
         menu.addItem(.separator())
         item(preferences.clipboardOn ? "Pause Clipboard History" : "Turn On Clipboard History", #selector(toggleClipboard))
-        if !model.clipStore.clips.isEmpty { item("Clear Clipboard History…", #selector(clearHistory)) }
+        if !model.clipStore.clips.isEmpty {
+            menu.addItem(withTitle: "Clear Clipboard History", action: nil, keyEquivalent: "").submenu = clearMenu()
+        }
         item("Settings…", #selector(showSettings))
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Nab", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -76,15 +78,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showClipboard() { panel.toggle(.clipboard) }
     @objc private func toggleClipboard() { preferences.clipboardOn.toggle() }
 
-    @objc private func clearHistory() {
+    /// Offers to clear only older items, or everything.
+    private func clearMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for age in Retention.allCases where age != .forever {
+            let count = model.clipStore.expiredCount(age)
+            let item = menu.addItem(withTitle: "Older Than \(age.label.capitalized) (\(count))", action: #selector(clearFromMenu), keyEquivalent: "")
+            item.target = self
+            item.representedObject = age
+            item.isEnabled = count > 0
+        }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Everything…", action: #selector(clearFromMenu), keyEquivalent: "").target = self
+        return menu
+    }
+
+    @objc private func clearFromMenu(_ item: NSMenuItem) { clearHistory(olderThan: item.representedObject as? Retention) }
+
+    /// Nil clears everything, pinned items included.
+    private func clearHistory(olderThan age: Retention?) {
         let alert = NSAlert()
-        alert.messageText = "Clear all clipboard history?"
-        alert.informativeText = "This includes pinned items and can't be undone."
-        alert.addButton(withTitle: "Clear History").hasDestructiveAction = true
+        if let age {
+            let count = model.clipStore.expiredCount(age)
+            guard count > 0 else { return }
+            alert.messageText = "Clear items older than \(age.label)?"
+            alert.informativeText = "This deletes \(count) \(count == 1 ? "item" : "items") and can't be undone. Pinned items are kept."
+        } else {
+            alert.messageText = "Clear all clipboard history?"
+            alert.informativeText = "This includes pinned items and can't be undone."
+        }
+        alert.addButton(withTitle: age == nil ? "Clear Everything" : "Clear").hasDestructiveAction = true
         alert.addButton(withTitle: "Cancel")
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
-        model.clipStore.clear()
+        if let age { model.clipStore.expire(age) } else { model.clipStore.clear() }
         model.refresh()
     }
 
@@ -94,7 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 preferences: preferences, historyAvailable: model.clipStore.available,
                 clipboardBlocked: { [weak self] in self?.watcher.blocked ?? false },
                 expiredCount: { [weak self] in self?.model.clipStore.expiredCount($0) ?? 0 },
-                clearHistory: { [weak self] in self?.model.clipStore.clear(); self?.model.refresh() },
+                clearHistory: { [weak self] in self?.clearHistory(olderThan: $0) },
                 reindex: { [weak self] in self?.model.reindexIfStale(force: true) })))
             window.title = "Nab Settings"
             window.styleMask = [.titled, .closable]

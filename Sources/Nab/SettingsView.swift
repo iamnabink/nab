@@ -8,11 +8,11 @@ struct SettingsView: View {
     let historyAvailable: Bool
     var clipboardBlocked: () -> Bool
     var expiredCount: (Retention) -> Int
-    var clearHistory: () -> Void
+    /// Nil means everything.
+    var clearHistory: (Retention?) -> Void
     var reindex: () -> Void
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
-    @State private var confirmingClear = false
     @State private var shorter: Retention?
 
     var body: some View {
@@ -64,10 +64,14 @@ struct SettingsView: View {
                 .onChange(of: preferences.pasteDirectly) { _, on in
                     if on, !Paster.allowed { Paster.openSettings() }
                 }
-                Button("Clear History…", role: .destructive) { confirmingClear = true }
-                    .confirmationDialog("Clear all clipboard history?", isPresented: $confirmingClear) {
-                        Button("Clear History", role: .destructive, action: clearHistory)
-                    } message: { Text("This includes pinned items and can't be undone.") }
+                Menu("Clear History") {
+                    ForEach(Retention.allCases.filter { $0 != .forever }, id: \.self) { age in
+                        Button("Older Than \(age.label.capitalized)") { clearHistory(age) }.disabled(expiredCount(age) == 0)
+                    }
+                    Divider()
+                    Button("Everything…", role: .destructive) { clearHistory(nil) }
+                }
+                .fixedSize()
             }
             Section("General") {
                 Toggle("Open Nab at login", isOn: $launchAtLogin)
