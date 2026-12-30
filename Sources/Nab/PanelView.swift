@@ -13,6 +13,8 @@ struct PanelView: View {
     @ObservedObject var preferences: Preferences
     var choose: () -> Void
     var enableClipboard: () -> Void
+    var allowPasting: () -> Void
+    var pasteAllowed: () -> Bool = { Paster.allowed }
     @FocusState private var typing: Bool
     @Namespace private var modes
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -154,7 +156,7 @@ struct PanelView: View {
             } else if model.needsClipboardConsent {
                 hint("↩", "Turn On History")
             } else {
-                hint("↩", preferences.pasteDirectly ? "Paste" : "Copy"); if let clip = model.clip {
+                hint("↩", preferences.pasteDirectly && pasteAllowed() ? "Paste" : "Copy"); if let clip = model.clip {
                     if clip.plainText != nil { hint("⇧↩", clip.kind == .image ? "Text in Image" : "Plain Text") }
                     hint("⌘P", clip.pinned ? "Unpin" : "Pin"); hint("⌘⌫", "Delete")
                 }
@@ -163,6 +165,10 @@ struct PanelView: View {
             Spacer()
             if model.mode == .folders, model.indexing { Text("Updating folders…") }
             if model.mode == .clipboard, !preferences.clipboardOn, !model.needsClipboardConsent { Text("History paused") }
+            if model.mode == .clipboard, !model.needsClipboardConsent, preferences.pasteDirectly, !pasteAllowed() {
+                Button("Allow Pasting…", action: allowPasting).focusable(false)
+                    .help("Lets Nab paste into the app you're using. macOS asks for Accessibility permission.")
+            }
         }
         .font(.system(size: 12)).foregroundStyle(Color.soft).padding(.horizontal, 24).frame(height: 48)
     }

@@ -62,10 +62,7 @@ struct SettingsView: View {
                     Text("Needs Accessibility permission.")
                 }
                 .onChange(of: preferences.pasteDirectly) { _, on in
-                    if on {
-                        let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-                        _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
-                    }
+                    if on, !Paster.allowed { Paster.askPermission() }
                 }
                 Button("Clear History…", role: .destructive) { confirmingClear = true }
                     .confirmationDialog("Clear all clipboard history?", isPresented: $confirmingClear) {

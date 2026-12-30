@@ -33,7 +33,7 @@ final class Preferences: ObservableObject {
         clipboardOn = defaults.bool(forKey: "clipboardOn")
         searchProtected = defaults.bool(forKey: "searchProtected")
         keepFor = defaults.string(forKey: "keepFor").flatMap(Retention.init(rawValue:)) ?? .forever
-        pasteDirectly = defaults.bool(forKey: "pasteDirectly")
+        pasteDirectly = defaults.object(forKey: "pasteDirectly") as? Bool ?? true
     }
 
     private func save(_ key: HotKey, _ name: String) {

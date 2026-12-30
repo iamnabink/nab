@@ -35,7 +35,8 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.contentView = Glass.surface(PanelView(
             model: model, preferences: model.preferences,
             choose: { [weak self] in self?.choose() },
-            enableClipboard: { model.preferences.clipboardOn = true; model.refresh() }))
+            enableClipboard: { model.preferences.clipboardOn = true; model.refresh() },
+            allowPasting: { [weak self] in self?.close(); Paster.askPermission() }))
     }
 
     func toggle(_ mode: Mode) {
@@ -100,7 +101,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             // Fails when a copied file has been deleted; the preview says so.
             guard watcher.copy(clip, plain: plain) else { return NSSound.beep() }
             close()
-            if model.preferences.pasteDirectly { paste() }
+            if model.preferences.pasteDirectly { Paster.paste() }
         }
     }
 
@@ -111,18 +112,5 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         guard let location = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else { return }
         NSWorkspace.shared.open([url], withApplicationAt: location, configuration: NSWorkspace.OpenConfiguration())
-    }
-
-    private func paste() {
-        guard AXIsProcessTrusted() else { return }
-        // Give the app underneath a moment to get keyboard focus back.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            let source = CGEventSource(stateID: .combinedSessionState)
-            for down in [true, false] {
-                let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: down)
-                event?.flags = .maskCommand
-                event?.post(tap: .cghidEventTap)
-            }
-        }
     }
 }

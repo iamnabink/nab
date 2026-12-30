@@ -44,6 +44,7 @@ enum Snapshot {
         if let lunch = store.clips.last { store.togglePin(lunch.id) }
         clips.mode = .clipboard
         render(clips, folder.appendingPathComponent("clipboard.png"), dark: true)
+        render(clips, folder.appendingPathComponent("clipboard-ask.png"), dark: false, pasteAllowed: false)
         render(SettingsView(
             preferences: clips.preferences, historyAvailable: true, clipboardBlocked: { false },
             expiredCount: { _ in 0 }, clearHistory: {}, reindex: {}),
@@ -60,9 +61,10 @@ enum Snapshot {
             clipStore: ClipStore(folder: folder, key: SymmetricKey(size: .bits256)), index: FolderIndex(cache: folder.appendingPathComponent("folders")))
     }
 
-    private static func render(_ model: PanelModel, _ file: URL, dark: Bool) {
+    private static func render(_ model: PanelModel, _ file: URL, dark: Bool, pasteAllowed: Bool = true) {
         render(PanelView(
-            model: model, preferences: model.preferences, choose: {}, enableClipboard: {}),
+            model: model, preferences: model.preferences, choose: {}, enableClipboard: {}, allowPasting: {},
+            pasteAllowed: { pasteAllowed }),
             size: PanelController.size, file, dark: dark)
     }
 
