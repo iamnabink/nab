@@ -60,6 +60,8 @@ macOS also hides what's inside Desktop, Documents and Downloads until you turn t
 1. Download the zip from the [latest release](https://github.com/iamnabink/nab/releases/latest) and open it.
 2. Move Nab to your Applications folder and open it. It shows up in the menu bar, not the Dock.
 
+Nab opens by itself when you log in. You can turn that off in Settings.
+
 It's signed and notarized by Apple, and runs on macOS 14 or later on Apple silicon and Intel Macs.
 
 ### Build it yourself
