@@ -74,7 +74,9 @@ open /Applications/Nab.app
 - It keeps your last 1,000 items, plus any you pin, with no time limit. You can set one in Settings, or clear everything from the menu bar icon. They're in `~/Library/Application Support/Nab`, encrypted with a key kept in your login keychain.
 - It skips items that apps mark as private, as many password managers do. A password copied from an app that doesn't mark it will be saved.
 
-Nab pastes the item you pick straight into the app you're using, which needs Accessibility permission. Without it, or with pasting turned off in Settings, Nab only copies the item.
+Nab pastes the item you pick straight into the app you're using, which needs your permission. Without it, or with pasting turned off in Settings, Nab only copies the item.
+
+To allow it, open clipboard history and click Allow Pasting, then add or turn on Nab in System Settings > Privacy & Security. The page is called System & App Protection Override on macOS 27.3 and later, Device Control and Data Access on 27.0 to 27.2, and Accessibility before that. On 27.3 and later, macOS also asks whether Nab may control only the apps you choose or your whole Mac.
 
 ## Develop
 
