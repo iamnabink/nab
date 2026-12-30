@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] _ in self?.model.expireOldClips() }.store(in: &subscriptions)
         registerShortcuts()
         model.loadIndex()
+        LoginItem().setUpOnce()
     }
 
     /// Opening Nab again from Spotlight or Finder shows the folder panel.
