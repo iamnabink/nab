@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let support = URL.applicationSupportDirectory.appendingPathComponent("Nab")
-        let clips = ClipStore(folder: support.appendingPathComponent("Clipboard"))
+        let clips = ClipStore(folder: support.appendingPathComponent("Clipboard"), key: KeyStore.load())
         watcher = ClipboardWatcher(store: clips)
         model = PanelModel(
             preferences: preferences, usage: UsageStore(file: support.appendingPathComponent("usage.json")),
@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showSettings() {
         if settings == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(
-                preferences: preferences,
+                preferences: preferences, historyAvailable: model.clipStore.available,
                 clipboardBlocked: { [weak self] in self?.watcher.blocked ?? false },
                 clearHistory: { [weak self] in self?.model.clipStore.clear(); self?.model.refresh() },
                 reindex: { [weak self] in self?.model.reindexIfStale(force: true) })))

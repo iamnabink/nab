@@ -32,7 +32,7 @@ final class PanelModel: ObservableObject {
     var count: Int { mode == .folders ? folders.count : clips.count }
     var folder: Folder? { folders.indices.contains(selection) ? folders[selection] : nil }
     var clip: Clip? { clips.indices.contains(selection) ? clips[selection] : nil }
-    var needsClipboardConsent: Bool { mode == .clipboard && !preferences.clipboardOn && clipStore.clips.isEmpty }
+    var needsClipboardConsent: Bool { mode == .clipboard && !preferences.clipboardOn && clipStore.clips.isEmpty && clipStore.available }
 
     func open(_ mode: Mode) {
         self.mode = mode
@@ -47,11 +47,20 @@ final class PanelModel: ObservableObject {
         selection = min(max(selection + step, 0), count - 1)
     }
 
+    func togglePin() {
+        guard let clip else { return }
+        clipStore.togglePin(clip.id)
+        refresh(keepingSelection: true)
+        selection = clips.firstIndex { $0.id == clip.id } ?? selection
+    }
+
     func refresh(keepingSelection: Bool = false) {
         if !keepingSelection { selection = 0 }
         search?.cancel()
         guard mode == .folders else {
             clips = clipStore.search(query)
+            // Pins sit on top, but start on the latest copy.
+            if !keepingSelection, query.isEmpty { selection = clips.firstIndex { !$0.pinned } ?? 0 }
             selection = min(selection, max(clips.count - 1, 0))
             return
         }

@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var preferences: Preferences
+    let historyAvailable: Bool
     var clipboardBlocked: () -> Bool
     var clearHistory: () -> Void
     var reindex: () -> Void
@@ -34,6 +35,10 @@ struct SettingsView: View {
                     Text("macOS is blocking clipboard access. Allow Nab in System Settings > Privacy & Security > Paste from Other Apps.")
                         .foregroundStyle(.red)
                 }
+                if !historyAvailable {
+                    Text("Nab can't open its key in your keychain, so history is off. Quit and reopen Nab to try again.")
+                        .foregroundStyle(.red)
+                }
                 Toggle(isOn: $preferences.pasteDirectly) {
                     Text("Paste straight into the current app")
                     Text("Needs Accessibility permission.")
@@ -47,7 +52,7 @@ struct SettingsView: View {
                 Button("Clear History…", role: .destructive) { confirmingClear = true }
                     .confirmationDialog("Clear all clipboard history?", isPresented: $confirmingClear) {
                         Button("Clear History", role: .destructive, action: clearHistory)
-                    } message: { Text("This can't be undone.") }
+                    } message: { Text("This includes pinned items and can't be undone.") }
             }
             Section("General") {
                 Toggle("Open Nab at login", isOn: $launchAtLogin)

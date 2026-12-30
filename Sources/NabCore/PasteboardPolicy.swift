@@ -11,11 +11,11 @@ public enum PasteboardPolicy {
         "Pasteboard generator type",
     ]
 
-    public enum Decision: Equatable { case skip, text, image }
+    public enum Decision: Equatable { case skip, text, image, files }
 
     public static func decide(types: [String]) -> Decision {
         if types.contains(where: privateTypes.contains) { return .skip }
-        if types.contains("public.file-url") { return .skip }
+        if types.contains("public.file-url") { return .files }
         if types.contains("public.utf8-plain-text") { return .text }
         if types.contains("public.png") || types.contains("public.tiff") { return .image }
         return .skip

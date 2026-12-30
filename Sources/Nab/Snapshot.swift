@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import NabCore
 import SwiftUI
 
@@ -26,17 +27,31 @@ enum Snapshot {
         let clips = model(scratch.appendingPathComponent("clips"), defaults)
         clips.preferences.clipboardOn = true
         let now = Date()
-        clips.clipStore.add(text: "Lunch at 12:30 on Friday?", at: now.addingTimeInterval(-7200))
-        clips.clipStore.add(text: "https://developer.apple.com/design", at: now.addingTimeInterval(-900))
-        clips.clipStore.add(text: "git log --oneline --graph\n  --all\n  --since=\"2 weeks ago\"", at: now.addingTimeInterval(-60))
+        let store = clips.clipStore
+        store.add(text: "Lunch at 12:30 on Friday?", at: now.addingTimeInterval(-7200))
+        store.add(text: "hello@example.com", at: now.addingTimeInterval(-5400))
+        store.add(files: ["/Applications/Safari.app", "/nowhere/Old report.pdf"], at: now.addingTimeInterval(-3600))
+        store.add(text: "https://developer.apple.com/design", at: now.addingTimeInterval(-900))
+        store.add(text: "#FF8800", at: now.addingTimeInterval(-300))
+        if let icon = NSWorkspace.shared.icon(forFile: "/Applications/Safari.app").tiffRepresentation,
+           let png = NSBitmapImageRep(data: icon)?.representation(using: .png, properties: [:]),
+           let id = store.add(png: png, label: "Image 512 × 512", at: now.addingTimeInterval(-120)) {
+            store.setRecognized(id, "Safari")
+        }
+        store.add(text: "git log --oneline --graph\n  --all\n  --since=\"2 weeks ago\"", formats: ["public.html": Data("x".utf8)], at: now.addingTimeInterval(-60))
+        if let lunch = store.clips.last { store.togglePin(lunch.id) }
         clips.mode = .clipboard
         render(clips, folder.appendingPathComponent("clipboard.png"), dark: true)
+        for kind in [ClipKind.image, .color, .file] {
+            clips.selection = clips.clips.firstIndex { $0.kind == kind } ?? 0
+            render(clips, folder.appendingPathComponent("clipboard-\(kind.rawValue).png"), dark: kind != .file)
+        }
     }
 
     private static func model(_ folder: URL, _ defaults: UserDefaults) -> PanelModel {
         PanelModel(
             preferences: Preferences(defaults: defaults), usage: UsageStore(file: folder.appendingPathComponent("usage")),
-            clipStore: ClipStore(folder: folder), index: FolderIndex(cache: folder.appendingPathComponent("folders")))
+            clipStore: ClipStore(folder: folder, key: SymmetricKey(size: .bits256)), index: FolderIndex(cache: folder.appendingPathComponent("folders")))
     }
 
     private static func render(_ model: PanelModel, _ file: URL, dark: Bool) {

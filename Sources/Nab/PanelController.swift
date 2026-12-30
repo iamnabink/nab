@@ -74,7 +74,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         case kVK_UpArrow: model.move(-1)
         case kVK_Escape: close()
         case kVK_Tab: model.mode = model.mode == .folders ? .clipboard : .folders
-        case kVK_Return, kVK_ANSI_KeypadEnter: choose(alternate: command)
+        case kVK_Return, kVK_ANSI_KeypadEnter:
+            choose(alternate: command, plain: event.modifierFlags.contains(.shift))
+        case kVK_ANSI_P where command && model.mode == .clipboard: model.togglePin()
         case kVK_Delete where command && model.mode == .clipboard:
             guard let clip = model.clip else { return true }
             model.clipStore.delete(clip.id)
@@ -84,7 +86,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    private func choose(alternate: Bool = false) {
+    private func choose(alternate: Bool = false, plain: Bool = false) {
         if model.needsClipboardConsent {
             model.preferences.clipboardOn = true
             model.refresh()
@@ -94,8 +96,9 @@ final class PanelController: NSObject, NSWindowDelegate {
             let url = URL(fileURLWithPath: folder.path, isDirectory: true)
             if alternate { NSWorkspace.shared.activateFileViewerSelecting([url]) } else { openTerminal(at: url) }
         } else if model.mode == .clipboard, let clip = model.clip {
+            // Fails when a copied file has been deleted; the preview says so.
+            guard watcher.copy(clip, plain: plain) else { return NSSound.beep() }
             close()
-            watcher.copy(clip)
             if model.preferences.pasteDirectly { paste() }
         }
     }
