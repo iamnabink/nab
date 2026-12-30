@@ -10,7 +10,7 @@ final class FloatingPanel: NSPanel {
 
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {
-    static let size = NSSize(width: 720, height: 440)
+    static let size = NSSize(width: 760, height: 480)
     private let model: PanelModel
     private let watcher: ClipboardWatcher
     private let panel: FloatingPanel
@@ -32,7 +32,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .utilityWindow
         panel.delegate = self
-        panel.contentView = NSHostingView(rootView: PanelView(
+        panel.contentView = Glass.surface(PanelView(
             model: model, preferences: model.preferences,
             choose: { [weak self] in self?.choose() },
             enableClipboard: { model.preferences.clipboardOn = true; model.refresh() }))

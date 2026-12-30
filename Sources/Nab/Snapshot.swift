@@ -60,24 +60,66 @@ enum Snapshot {
 
     private static func render(_ model: PanelModel, _ file: URL, dark: Bool) {
         render(PanelView(
-            model: model, preferences: model.preferences, choose: {}, enableClipboard: {}, solidBackground: true),
+            model: model, preferences: model.preferences, choose: {}, enableClipboard: {}),
             size: PanelController.size, file, dark: dark)
     }
 
+    /// Glass is drawn by the window server, so the picture has to come from a real window.
+    /// It sits below every other window for a moment and never takes focus.
     private static func render<Content: View>(_ content: Content, size: NSSize, _ file: URL, dark: Bool) {
-        let view = NSHostingView(rootView: content)
-        view.frame = NSRect(origin: .zero, size: size)
-        view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.appearance = view.appearance
-        window.contentView = view
+        let margin: CGFloat = 60
+        let frame = NSRect(x: 0, y: 0, width: size.width + margin * 2, height: size.height + margin * 2)
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        let back = NSHostingView(rootView: Wallpaper(dark: dark))
+        back.frame = frame
+        let surface = Glass.surface(content)
+        surface.frame = NSRect(x: margin, y: margin, width: size.width, height: size.height)
+        let root = NSView(frame: frame)
+        root.addSubview(back)
+        root.addSubview(surface)
+        window.contentView = root
+        if let screen = NSScreen.main { window.setFrameOrigin(screen.visibleFrame.origin) }
+        window.orderBack(nil)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        if let editor = window.firstResponder as? NSTextView { editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0)) }
         RunLoop.main.run(until: Date().addingTimeInterval(0.4))
-        guard let bitmap = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2), pixelsHigh: Int(view.bounds.height * 2),
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
-        bitmap.size = view.bounds.size
-        view.cacheDisplay(in: view.bounds, to: bitmap)
-        try? bitmap.representation(using: .png, properties: [:])?.write(to: file)
+        // The window server can fade new windows in, so wait for a solid picture.
+        for attempt in 1...20 {
+            if let image = ownWindow(window.windowNumber) {
+                let bitmap = NSBitmapImageRep(cgImage: image)
+                if (bitmap.colorAt(x: 4, y: 4)?.alphaComponent ?? 0) > 0.99 {
+                    try? bitmap.representation(using: .png, properties: [:])?.write(to: file)
+                    break
+                }
+            }
+            if attempt == 20 { print("Couldn't capture \(file.lastPathComponent)") }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        }
+        window.close()
+    }
+}
+
+/// An app may read its own windows without Screen Recording permission, but only through this older call,
+/// which the current SDK no longer declares.
+private func ownWindow(_ number: Int) -> CGImage? {
+    typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+    guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return nil }
+    let includingWindow: UInt32 = 1 << 3, ignoreFraming: UInt32 = 1 << 0
+    return unsafeBitCast(symbol, to: Capture.self)(.null, includingWindow, UInt32(number), ignoreFraming)?.takeRetainedValue()
+}
+
+private struct Wallpaper: View {
+    let dark: Bool
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: dark ? [.indigo, .black, .teal] : [.cyan, .white, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Circle().fill(dark ? .blue : .pink).frame(width: 340).offset(x: -260, y: 140)
+            Circle().fill(dark ? .purple : .mint).frame(width: 300).offset(x: 280, y: -120)
+        }
+        .clipped()
     }
 }
