@@ -11,6 +11,8 @@ Nab a folder, nab a clip. A small Mac menu bar app that does two things:
 
 ![Clipboard history with a preview of the selected item](docs/clipboard.png)
 
+The panel uses Liquid Glass on macOS 26 and later, and a blurred background on macOS 14 and 15.
+
 ## Shortcuts
 
 | Keys | What they do |
@@ -53,7 +55,7 @@ It's signed and notarized by Apple, and runs on macOS 14 or later on Apple silic
 
 ### Build it yourself
 
-You need Xcode 15 or later.
+You need Xcode 16 or later. Liquid Glass needs Xcode 26 or later.
 
 ```bash
 git clone https://github.com/iamnabink/nab.git
