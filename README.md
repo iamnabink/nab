@@ -1,11 +1,15 @@
 <img src="docs/icon.png" width="96" alt="">
 
-# Nab
+# Nab: clipboard manager and folder launcher for Mac
 
-Nab a folder, nab a clip. A small Mac menu bar app that does two things:
+**A free, open source alternative to Raycast, Alfred, Paste and Maccy for two everyday jobs: clipboard history and opening folders.** It's a small native macOS menu bar app, written in Swift, with no account and no network requests.
 
-- **Folders:** type part of a folder's name and open it in Terminal.
-- **Clipboard:** search the text, links, emails, colors, images and files you copied earlier.
+- **Clipboard history:** search the text, links, emails, colors, images and files you copied earlier, then paste one straight into the app you're using.
+- **Folder search:** type part of a folder's name and open it in Terminal or Finder.
+- **Private:** history is encrypted and stays on your Mac.
+- **Text in images:** find a screenshot by the words in it, and copy them out.
+
+Nab covers just those parts of Raycast and Alfred. It doesn't launch apps, run extensions or manage windows.
 
 ![Searching for folders named shop](docs/folders.png)
 
@@ -71,7 +75,7 @@ open /Applications/Nab.app
 
 - Nab makes no network requests and collects nothing.
 - Clipboard history is off until you turn it on. You can pause or clear it at any time.
-- It keeps your last 1,000 items, plus any you pin, with no time limit. You can set one in Settings, or clear everything from the menu bar icon. They're in `~/Library/Application Support/Nab`, encrypted with a key kept in your login keychain.
+- It keeps your last 1,000 items, plus any you pin, with no time limit. You can set one in Settings. From the menu bar icon you can clear items older than 24 hours, 1 week, 1 month, 3 months or 1 year, or everything. They're in `~/Library/Application Support/Nab`, encrypted with a key kept in your login keychain.
 - It skips items that apps mark as private, as many password managers do. A password copied from an app that doesn't mark it will be saved.
 
 Nab pastes the item you pick straight into the app you're using, which needs your permission. Without it, or with pasting turned off in Settings, Nab only copies the item.
@@ -90,3 +94,7 @@ To redraw the screenshots with sample content, run `dist/Nab.app/Contents/MacOS/
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Made with ❤️ by Nabraj Khadka · [GitHub](https://github.com/iamnabink) · [nabrajkhadka.com.np](https://www.nabrajkhadka.com.np)
