@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds, signs and notarizes dist/Nab-<version>.zip. It doesn't publish anything.
+# Only the zip is left in dist, so Spotlight doesn't list a second Nab.
 #
 # Needs a "Developer ID Application" certificate, and Apple sign-in saved once with:
 #   xcrun notarytool store-credentials nab-notary
@@ -23,3 +24,4 @@ xcrun stapler staple "$app"
 ditto -c -k --keepParent "$app" "$zip"
 spctl --assess --type execute --verbose "$app"
 shasum -a 256 "$zip"
+rm -rf "$app"
