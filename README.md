@@ -42,6 +42,7 @@ You can change the first two in Settings, from the menu bar icon. Some apps, inc
 
 - Search finds words inside images too, such as screenshots. The text is read on your Mac.
 - Type a kind, such as `image`, `color` or `file`, to see just those.
+- Click an item to see it in the preview, or double-click it to paste it.
 - To copy part of an item, drag over the text in the preview or double-click a word, then press Command + C. It's saved as its own item.
 - Copied files are remembered by location, so they stop working if you move or delete the original.
 - Pinned items stay at the top and are never dropped.
