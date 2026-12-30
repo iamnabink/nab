@@ -51,6 +51,7 @@ final class PanelController: NSObject, NSWindowDelegate {
                 y: area.maxY - area.height * 0.2 - Self.size.height))
         }
         panel.makeKeyAndOrderFront(nil)
+        if panel.firstResponder is PreviewTextView { focusSearch() }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             MainActor.assumeIsolated { self?.handle(event) ?? false } ? nil : event
         }
@@ -70,9 +71,12 @@ final class PanelController: NSObject, NSWindowDelegate {
         // Leave keys alone while an input method (Nepali, Japanese…) is composing text.
         if let editor = panel.firstResponder as? NSTextView, editor.hasMarkedText() { return false }
         let command = event.modifierFlags.contains(.command)
+        let preview = panel.firstResponder as? PreviewTextView
+        // Shift and the arrows change what's selected in the preview.
+        let selecting = preview != nil && event.modifierFlags.contains(.shift)
         switch Int(event.keyCode) {
-        case kVK_DownArrow: model.move(1)
-        case kVK_UpArrow: model.move(-1)
+        case kVK_DownArrow where !selecting: model.move(1)
+        case kVK_UpArrow where !selecting: model.move(-1)
         case kVK_Escape: close()
         case kVK_Tab: model.mode = model.mode == .folders ? .clipboard : .folders
         case kVK_Return, kVK_ANSI_KeypadEnter:
@@ -82,9 +86,42 @@ final class PanelController: NSObject, NSWindowDelegate {
             guard let clip = model.clip else { return true }
             model.clipStore.delete(clip.id)
             model.refresh(keepingSelection: true)
-        default: return false
+        case kVK_ANSI_C where command && model.mode == .clipboard: return copySelection()
+        default:
+            if preview != nil, isTyping(event) { focusSearch() }
+            return false
         }
         return true
+    }
+
+    /// Copies what's selected in the preview, or the whole item, without pasting it.
+    private func copySelection() -> Bool {
+        if let editor = panel.firstResponder as? NSTextView, editor.selectedRange().length > 0 {
+            // Text selected in the search field is copied the usual way.
+            guard editor is PreviewTextView else { return false }
+            watcher.copy(text: (editor.string as NSString).substring(with: editor.selectedRange()))
+        } else {
+            guard let clip = model.clip else { return false }
+            guard watcher.copy(clip) else { NSSound.beep(); return true }
+        }
+        close()
+        return true
+    }
+
+    /// True for keys that type or delete text, not shortcuts or arrows.
+    private func isTyping(_ event: NSEvent) -> Bool {
+        guard event.modifierFlags.isDisjoint(with: [.command, .control]), let key = event.characters?.unicodeScalars.first else { return false }
+        return key.value >= 0x20 && !(0xF700...0xF8FF).contains(key.value)
+    }
+
+    /// Moves the cursor to the end of the search field, so typing always searches.
+    private func focusSearch() {
+        func field(in view: NSView) -> NSTextField? {
+            if let field = view as? NSTextField, field.isEditable { return field }
+            return view.subviews.lazy.compactMap(field).first
+        }
+        guard let content = panel.contentView, let search = field(in: content), panel.makeFirstResponder(search) else { return }
+        search.currentEditor()?.selectedRange = NSRange(location: search.stringValue.utf16.count, length: 0)
     }
 
     private func choose(alternate: Bool = false, plain: Bool = false) {

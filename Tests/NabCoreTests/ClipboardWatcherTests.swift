@@ -43,6 +43,14 @@ final class ClipboardWatcherTests: XCTestCase {
         XCTAssertEqual(watcher.store.clips.count, 1)
     }
 
+    func testCopyingPartOfAClipSavesItAsItsOwnItem() {
+        watcher.store.add(text: "Room 12, code 4821")
+        watcher.copy(text: "4821")
+        XCTAssertEqual(board.string(forType: .string), "4821")
+        watcher.check()
+        XCTAssertEqual(watcher.store.clips.map(\.text), ["4821", "Room 12, code 4821"])
+    }
+
     func testFilesRoundTripAndMissingFiles() throws {
         let urls = ["a.txt", "b.txt"].map { root.appendingPathComponent($0) }
         for url in urls { try Data("x".utf8).write(to: url) }

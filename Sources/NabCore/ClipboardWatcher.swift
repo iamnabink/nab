@@ -63,6 +63,12 @@ public final class ClipboardWatcher {
         return written
     }
 
+    /// Puts part of a clip on the clipboard. It joins the history like anything else you copy.
+    public func copy(text: String) {
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+    }
+
     /// Only true when the file is really gone, not when macOS won't let Nab look at it.
     public nonisolated static func isMissing(_ path: String) -> Bool {
         var info = stat()

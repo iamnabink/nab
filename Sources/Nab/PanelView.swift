@@ -181,14 +181,15 @@ struct PanelView: View {
         if model.mode == .folders { return model.indexing }
         return !model.needsClipboardConsent && (!preferences.clipboardOn || (preferences.pasteDirectly && !pasteAllowed()))
     }
+}
 
-    private func hint(_ key: String, _ label: String) -> some View {
-        HStack(spacing: 6) {
-            Text(key).font(.system(size: 11, weight: .medium)).foregroundStyle(.primary)
-                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 20)
-                .background(.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(label)
-        }
+@MainActor
+private func hint(_ key: String, _ label: String) -> some View {
+    HStack(spacing: 6) {
+        Text(key).font(.system(size: 11, weight: .medium)).foregroundStyle(.primary)
+            .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 20)
+            .background(.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        Text(label)
     }
 }
 
@@ -281,18 +282,19 @@ private struct ClipPreview: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .color:
                 if let color = ColorValue(clip.text) { Swatch(color: color, radius: 10).frame(height: 160) }
-                Text(clip.text).font(.system(size: 15, design: .monospaced))
+                PreviewText(text: clip.text, font: .monospacedSystemFont(ofSize: 15, weight: .regular)).frame(height: 22)
                 Spacer()
             case .file:
                 ScrollView { files }
             case .text, .link, .email:
-                ScrollView {
-                    Text(clip.text.prefix(5000)).font(.system(size: 13, design: clip.kind == .text ? .monospaced : .default))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                PreviewText(text: clip.text, font: clip.kind == .text ? .monospacedSystemFont(ofSize: 13, weight: .regular) : .systemFont(ofSize: 13))
             }
-            Text("Copied \(clip.date.formatted(.relative(presentation: .named)))")
-                .font(.system(size: 12)).foregroundStyle(Color.soft)
+            HStack {
+                Text("Copied \(clip.date.formatted(.relative(presentation: .named)))")
+                Spacer()
+                hint("⌘C", "Copy")
+            }
+            .font(.system(size: 12)).foregroundStyle(Color.soft)
         }
         .padding(18).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
