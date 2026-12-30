@@ -37,7 +37,14 @@ macOS also hides what's inside Desktop, Documents and Downloads until you turn t
 
 ## Install
 
-There's no download yet, so build it yourself. You need macOS 14 or later and Xcode 15 or later.
+1. Download the zip from the [latest release](https://github.com/iamnabink/nab/releases/latest) and open it.
+2. Move Nab to your Applications folder and open it. It shows up in the menu bar, not the Dock.
+
+It's signed and notarized by Apple, and runs on macOS 14 or later on Apple silicon and Intel Macs.
+
+### Build it yourself
+
+You need Xcode 15 or later.
 
 ```bash
 git clone https://github.com/iamnabink/nab.git
