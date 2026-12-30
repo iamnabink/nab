@@ -20,9 +20,9 @@ The panel uses Liquid Glass on macOS 26 and later, and a blurred background on m
 | Control + Option + Space | Open folder search |
 | Command + Shift + C | Open clipboard history |
 | Tab | Switch between the two |
-| Return | Open the folder in Terminal or Finder, or copy the item |
+| Return | Open the folder in Terminal or Finder, or paste the item |
 | Command + Return | Open the folder in the other app |
-| Shift + Return | Copy without formatting, or copy the text inside an image |
+| Shift + Return | Paste without formatting, or paste the text inside an image |
 | Command + P | Pin or unpin the selected clipboard item |
 | Command + Delete | Delete the selected clipboard item |
 | Escape | Close |
@@ -74,7 +74,7 @@ open /Applications/Nab.app
 - It keeps your last 1,000 items, plus any you pin, with no time limit. You can set one in Settings, or clear everything from the menu bar icon. They're in `~/Library/Application Support/Nab`, encrypted with a key kept in your login keychain.
 - It skips items that apps mark as private, as many password managers do. A password copied from an app that doesn't mark it will be saved.
 
-Nab asks for Accessibility permission only if you turn on pasting straight into the current app.
+Nab pastes the item you pick straight into the app you're using, which needs Accessibility permission. Without it, or with pasting turned off in Settings, Nab only copies the item.
 
 ## Develop
 
