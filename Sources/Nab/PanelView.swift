@@ -107,7 +107,7 @@ struct PanelView: View {
             list(model.folders.indices, id: { model.folders[$0].path }) { FolderRow(folder: model.folders[$0]) }
         } else {
             HStack(spacing: 0) {
-                list(model.clips.indices, id: { model.clips[$0].id.uuidString }) {
+                list(model.clips.indices, id: { model.clips[$0].id.uuidString }, doubleClick: true) {
                     ClipRow(clip: model.clips[$0], store: model.clipStore)
                 }
                 .frame(width: 320)
@@ -123,8 +123,9 @@ struct PanelView: View {
         return model.indexing ? "Still looking through your folders…" : "No folder matches."
     }
 
+    /// With `doubleClick`, one click only selects, so you can look at the preview first.
     private func list<Row: View>(
-        _ indices: Range<Int>, id: @escaping (Int) -> String, @ViewBuilder row: @escaping (Int) -> Row
+        _ indices: Range<Int>, id: @escaping (Int) -> String, doubleClick: Bool = false, @ViewBuilder row: @escaping (Int) -> Row
     ) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -136,7 +137,15 @@ struct PanelView: View {
                                 item.index == model.selection ? Color.accentColor.opacity(0.3) : .clear,
                                 in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .contentShape(Rectangle())
-                            .onTapGesture { model.selection = item.index; choose() }
+                            // Both run side by side, so selecting never waits to see if a second click follows.
+                            .simultaneousGesture(TapGesture().onEnded {
+                                model.selection = item.index
+                                if !doubleClick { choose() }
+                            })
+                            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                                if doubleClick { model.selection = item.index; choose() }
+                            })
+                            .accessibilityAction { model.selection = item.index; choose() }
                             .accessibilityAddTraits(item.index == model.selection ? [.isButton, .isSelected] : .isButton)
                     }
                 }
