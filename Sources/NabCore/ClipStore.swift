@@ -57,7 +57,9 @@ public final class ClipStore {
               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let keep = !formats.isEmpty && formats.values.reduce(0) { $0 + $1.count } <= Self.maxFormatBytes
         if let index = clips.firstIndex(where: { $0.kind != .image && $0.kind != .file && $0.text == text }) {
-            if keep { clips[index].formatted = write(formats, for: clips[index].id) }
+            // The latest copy wins, so copying it again as plain text drops the old formatting.
+            removeFiles(clips[index])
+            clips[index].formatted = keep && write(formats, for: clips[index].id)
             return moveToTop(index, at: date)
         }
         var clip = Clip(id: UUID(), kind: .detect(text), text: text, date: date)

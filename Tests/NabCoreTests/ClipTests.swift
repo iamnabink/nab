@@ -19,6 +19,20 @@ final class ClipTests: XCTestCase {
         XCTAssertEqual(store.clips.map(\.text), ["one", "two"])
     }
 
+    func testCopyingAgainKeepsTheLatestFormatting() {
+        let store = store()
+        let bold = ["public.html": Data("<b>a</b>".utf8)], italic = ["public.html": Data("<i>a</i>".utf8)]
+        store.add(text: "a", formats: bold)
+        store.add(text: "a", formats: italic)
+        XCTAssertEqual(store.formats(store.clips[0]), italic)
+        store.add(text: "a")
+        XCTAssertEqual(store.formats(store.clips[0]), [:])
+        XCTAssertEqual(files(), ["clips.nab"])
+        store.add(text: "a", formats: bold)
+        XCTAssertEqual(self.store().formats(store.clips[0]), bold)
+        XCTAssertEqual(store.clips.count, 1)
+    }
+
     func testKeepsTextExactlyAndSkipsBlankAndHuge() {
         let store = store()
         store.add(text: "  indented\n")
