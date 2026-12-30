@@ -38,6 +38,35 @@ final class ClipTests: XCTestCase {
         XCTAssertEqual(files(), ["clips.nab"])
     }
 
+    func testExpiryDeletesOldItemsAndTheirFilesButKeepsPins() {
+        let now = Date()
+        let daysAgo = { (days: Double) in now.addingTimeInterval(-days * 86_400) }
+        let first = store()
+        first.add(text: "pinned", at: daysAgo(400))
+        first.togglePin(first.clips[0].id)
+        first.add(png: Data([1]), label: "Image", at: daysAgo(100))
+        first.add(text: "formatted", formats: ["public.html": Data([2])], at: daysAgo(40))
+        first.add(text: "recent", at: daysAgo(2))
+
+        XCTAssertEqual(first.expire(.forever, at: now), 0)
+        XCTAssertEqual(first.expiredCount(.threeMonths, at: now), 1)
+        XCTAssertEqual(first.expire(.threeMonths, at: now), 1)
+        XCTAssertEqual(first.clips.map(\.text), ["pinned", "recent", "formatted"])
+        XCTAssertEqual(first.expire(.month, at: now), 1)
+        XCTAssertEqual(files(), ["clips.nab"])
+        XCTAssertEqual(store().clips.map(\.text), ["pinned", "recent"])
+        XCTAssertEqual(first.expire(.week, at: now), 0)
+        XCTAssertEqual(first.expire(.day, at: now), 1)
+    }
+
+    func testCopyingAgainRestartsTheClock() {
+        let now = Date()
+        let store = store()
+        store.add(text: "a", at: now.addingTimeInterval(-10 * 86_400))
+        store.promote(store.clips[0].id, at: now)
+        XCTAssertEqual(store.expire(.week, at: now), 0)
+    }
+
     func testPinsStayOnTopAndPersist() {
         let first = store()
         ["a", "b", "c"].forEach { first.add(text: $0) }

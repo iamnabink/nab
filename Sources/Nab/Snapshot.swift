@@ -42,6 +42,10 @@ enum Snapshot {
         if let lunch = store.clips.last { store.togglePin(lunch.id) }
         clips.mode = .clipboard
         render(clips, folder.appendingPathComponent("clipboard.png"), dark: true)
+        render(SettingsView(
+            preferences: clips.preferences, historyAvailable: true, clipboardBlocked: { false },
+            expiredCount: { _ in 0 }, clearHistory: {}, reindex: {}),
+            size: NSSize(width: 460, height: 620), folder.appendingPathComponent("settings.png"), dark: false)
         for kind in [ClipKind.image, .color, .file] {
             clips.selection = clips.clips.firstIndex { $0.kind == kind } ?? 0
             render(clips, folder.appendingPathComponent("clipboard-\(kind.rawValue).png"), dark: kind != .file)
@@ -55,9 +59,14 @@ enum Snapshot {
     }
 
     private static func render(_ model: PanelModel, _ file: URL, dark: Bool) {
-        let view = NSHostingView(rootView: PanelView(
-            model: model, preferences: model.preferences, choose: {}, enableClipboard: {}, solidBackground: true))
-        view.frame = NSRect(origin: .zero, size: PanelController.size)
+        render(PanelView(
+            model: model, preferences: model.preferences, choose: {}, enableClipboard: {}, solidBackground: true),
+            size: PanelController.size, file, dark: dark)
+    }
+
+    private static func render<Content: View>(_ content: Content, size: NSSize, _ file: URL, dark: Bool) {
+        let view = NSHostingView(rootView: content)
+        view.frame = NSRect(origin: .zero, size: size)
         view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.appearance = view.appearance

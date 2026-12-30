@@ -34,6 +34,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] on in self?.watcher.setRunning(on) }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: .reloadShortcuts)
             .sink { [weak self] _ in self?.registerShortcuts() }.store(in: &subscriptions)
+        // Runs even while history is paused, so old items still go on time.
+        preferences.$keepFor.removeDuplicates().receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.model.expireOldClips() }.store(in: &subscriptions)
+        Timer.publish(every: 3600, tolerance: 300, on: .main, in: .common).autoconnect()
+            .sink { [weak self] _ in self?.model.expireOldClips() }.store(in: &subscriptions)
         registerShortcuts()
         model.loadIndex()
     }
@@ -75,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(
                 preferences: preferences, historyAvailable: model.clipStore.available,
                 clipboardBlocked: { [weak self] in self?.watcher.blocked ?? false },
+                expiredCount: { [weak self] in self?.model.clipStore.expiredCount($0) ?? 0 },
                 clearHistory: { [weak self] in self?.model.clipStore.clear(); self?.model.refresh() },
                 reindex: { [weak self] in self?.model.reindexIfStale(force: true) })))
             window.title = "Nab Settings"

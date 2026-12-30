@@ -38,6 +38,7 @@ final class PanelModel: ObservableObject {
         self.mode = mode
         query = ""
         opened += 1
+        clipStore.expire(preferences.keepFor)
         refresh()
         reindexIfStale()
     }
@@ -45,6 +46,10 @@ final class PanelModel: ObservableObject {
     func move(_ step: Int) {
         guard count > 0 else { return }
         selection = min(max(selection + step, 0), count - 1)
+    }
+
+    func expireOldClips() {
+        if clipStore.expire(preferences.keepFor) > 0, mode == .clipboard { refresh(keepingSelection: true) }
     }
 
     func togglePin() {

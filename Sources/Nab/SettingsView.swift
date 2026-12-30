@@ -1,4 +1,5 @@
 import AppKit
+import NabCore
 import ServiceManagement
 import SwiftUI
 
@@ -6,11 +7,13 @@ struct SettingsView: View {
     @ObservedObject var preferences: Preferences
     let historyAvailable: Bool
     var clipboardBlocked: () -> Bool
+    var expiredCount: (Retention) -> Int
     var clearHistory: () -> Void
     var reindex: () -> Void
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var confirmingClear = false
+    @State private var shorter: Retention?
 
     var body: some View {
         Form {
@@ -39,6 +42,21 @@ struct SettingsView: View {
                     Text("Nab can't open its key in your keychain, so history is off. Quit and reopen Nab to try again.")
                         .foregroundStyle(.red)
                 }
+                Picker(selection: Binding(get: { preferences.keepFor }, set: choose)) {
+                    ForEach(Retention.allCases, id: \.self) { Text($0.label).tag($0) }
+                } label: {
+                    Text("Keep history for")
+                    Text("Up to 1,000 items. Pinned items are always kept.")
+                }
+                .confirmationDialog(
+                    "Delete older items?", isPresented: Binding(get: { shorter != nil }, set: { if !$0 { shorter = nil } }),
+                    presenting: shorter
+                ) { choice in
+                    Button("Delete", role: .destructive) { preferences.keepFor = choice }
+                } message: { choice in
+                    let count = expiredCount(choice)
+                    Text("\(count) \(count == 1 ? "item is" : "items are") older than \(choice.label). This can't be undone.")
+                }
                 Toggle(isOn: $preferences.pasteDirectly) {
                     Text("Paste straight into the current app")
                     Text("Needs Accessibility permission.")
@@ -60,7 +78,12 @@ struct SettingsView: View {
                 if let loginError { Text(loginError).foregroundStyle(.red) }
             }
         }
-        .formStyle(.grouped).frame(width: 460, height: 560)
+        .formStyle(.grouped).frame(width: 460, height: 620)
+    }
+
+    /// A shorter time deletes items straight away, so ask first when it would.
+    private func choose(_ retention: Retention) {
+        if expiredCount(retention) > 0 { shorter = retention } else { preferences.keepFor = retention }
     }
 
     private func setLogin(_ on: Bool) {

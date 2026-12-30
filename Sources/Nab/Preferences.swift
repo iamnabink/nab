@@ -1,4 +1,5 @@
 import Foundation
+import NabCore
 
 @MainActor
 final class Preferences: ObservableObject {
@@ -8,6 +9,7 @@ final class Preferences: ObservableObject {
     @Published var clipboardKey: HotKey { didSet { save(clipboardKey, "clipboardKey") } }
     /// Off until you turn it on, so nothing is recorded by surprise.
     @Published var clipboardOn: Bool { didSet { defaults.set(clipboardOn, forKey: "clipboardOn") } }
+    @Published var keepFor: Retention { didSet { defaults.set(keepFor.rawValue, forKey: "keepFor") } }
     @Published var pasteDirectly: Bool { didSet { defaults.set(pasteDirectly, forKey: "pasteDirectly") } }
     @Published var searchProtected: Bool { didSet { defaults.set(searchProtected, forKey: "searchProtected") } }
     @Published var refusedKeys: [String] = []
@@ -21,6 +23,7 @@ final class Preferences: ObservableObject {
         clipboardKey = key("clipboardKey") ?? .clipboard
         clipboardOn = defaults.bool(forKey: "clipboardOn")
         searchProtected = defaults.bool(forKey: "searchProtected")
+        keepFor = defaults.string(forKey: "keepFor").flatMap(Retention.init(rawValue:)) ?? .threeMonths
         pasteDirectly = defaults.bool(forKey: "pasteDirectly")
     }
 

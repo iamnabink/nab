@@ -38,7 +38,7 @@ public final class ClipStore {
     private var file: URL { folder.appendingPathComponent("clips.nab") }
     private var oldFile: URL { folder.appendingPathComponent("clips.json") }
 
-    public init(folder: URL, key: SymmetricKey?, limit: Int = 200) {
+    public init(folder: URL, key: SymmetricKey?, limit: Int = 1000) {
         self.folder = folder
         self.key = key
         self.limit = limit
@@ -109,6 +109,25 @@ public final class ClipStore {
         guard let index = index(id) else { return }
         removeFiles(clips.remove(at: index))
         save()
+    }
+
+    /// How many items `expire` would delete.
+    public func expiredCount(_ retention: Retention, at now: Date = Date()) -> Int {
+        guard let cutoff = retention.cutoff(from: now) else { return 0 }
+        return clips.filter { !$0.pinned && $0.date < cutoff }.count
+    }
+
+    /// Deletes unpinned items older than the retention time. Returns how many went.
+    @discardableResult
+    public func expire(_ retention: Retention, at now: Date = Date()) -> Int {
+        guard let cutoff = retention.cutoff(from: now) else { return 0 }
+        let old = clips.filter { !$0.pinned && $0.date < cutoff }
+        guard !old.isEmpty else { return 0 }
+        old.forEach(removeFiles)
+        let gone = Set(old.map(\.id))
+        clips.removeAll { gone.contains($0.id) }
+        save()
+        return old.count
     }
 
     public func clear() {
