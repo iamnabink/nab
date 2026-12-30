@@ -4,6 +4,8 @@
 
 **A free, open source alternative to Raycast, Alfred, Paste and Maccy for two everyday jobs: clipboard history and opening folders.** It's a small native macOS menu bar app, written in Swift, with no account and no network requests.
 
+![Copying a line of text, finding it in Nab and pasting it into a note](docs/demo.gif)
+
 - **Clipboard history:** search the text, links, emails, colors, images and files you copied earlier, then paste one straight into the app you're using.
 - **Folder search:** type part of a folder's name and open it in Terminal or Finder.
 - **Private:** history is encrypted and stays on your Mac.
