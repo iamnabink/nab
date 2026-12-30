@@ -66,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item("Clipboard  \(preferences.clipboardKey.label)", #selector(showClipboard))
         menu.addItem(.separator())
         item(preferences.clipboardOn ? "Pause Clipboard History" : "Turn On Clipboard History", #selector(toggleClipboard))
+        if !model.clipStore.clips.isEmpty { item("Clear Clipboard History…", #selector(clearHistory)) }
         item("Settings…", #selector(showSettings))
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Nab", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -74,6 +75,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showFolders() { panel.toggle(.folders) }
     @objc private func showClipboard() { panel.toggle(.clipboard) }
     @objc private func toggleClipboard() { preferences.clipboardOn.toggle() }
+
+    @objc private func clearHistory() {
+        let alert = NSAlert()
+        alert.messageText = "Clear all clipboard history?"
+        alert.informativeText = "This includes pinned items and can't be undone."
+        alert.addButton(withTitle: "Clear History").hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        model.clipStore.clear()
+        model.refresh()
+    }
 
     @objc private func showSettings() {
         if settings == nil {
