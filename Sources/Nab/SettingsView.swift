@@ -1,0 +1,105 @@
+import AppKit
+import ServiceManagement
+import SwiftUI
+
+struct SettingsView: View {
+    @ObservedObject var preferences: Preferences
+    var clipboardBlocked: () -> Bool
+    var clearHistory: () -> Void
+    var reindex: () -> Void
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
+    @State private var confirmingClear = false
+
+    var body: some View {
+        Form {
+            Section("Shortcuts") {
+                LabeledContent("Folders") { ShortcutRecorder(key: $preferences.foldersKey, other: preferences.clipboardKey) }
+                LabeledContent("Clipboard") { ShortcutRecorder(key: $preferences.clipboardKey, other: preferences.foldersKey) }
+                if !preferences.refusedKeys.isEmpty {
+                    Text("\(preferences.refusedKeys.joined(separator: " and ")) is used by another app. Choose a different shortcut.")
+                        .foregroundStyle(.red)
+                }
+            }
+            Section("Folders") {
+                Toggle(isOn: $preferences.searchProtected) {
+                    Text("Search inside Desktop, Documents and Downloads")
+                    Text("macOS asks for permission for each one.")
+                }
+                .onChange(of: preferences.searchProtected) { reindex() }
+            }
+            Section("Clipboard") {
+                Toggle("Keep clipboard history", isOn: $preferences.clipboardOn)
+                if preferences.clipboardOn, clipboardBlocked() {
+                    Text("macOS is blocking clipboard access. Allow Nab in System Settings > Privacy & Security > Paste from Other Apps.")
+                        .foregroundStyle(.red)
+                }
+                Toggle(isOn: $preferences.pasteDirectly) {
+                    Text("Paste straight into the current app")
+                    Text("Needs Accessibility permission.")
+                }
+                .onChange(of: preferences.pasteDirectly) { _, on in
+                    if on {
+                        let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+                        _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
+                    }
+                }
+                Button("Clear History…", role: .destructive) { confirmingClear = true }
+                    .confirmationDialog("Clear all clipboard history?", isPresented: $confirmingClear) {
+                        Button("Clear History", role: .destructive, action: clearHistory)
+                    } message: { Text("This can't be undone.") }
+            }
+            Section("General") {
+                Toggle("Open Nab at login", isOn: $launchAtLogin)
+                    .onChange(of: launchAtLogin) { _, on in setLogin(on) }
+                if let loginError { Text(loginError).foregroundStyle(.red) }
+            }
+        }
+        .formStyle(.grouped).frame(width: 460, height: 560)
+    }
+
+    private func setLogin(_ on: Bool) {
+        guard on != (SMAppService.mainApp.status == .enabled) else { return }
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            loginError = nil
+        } catch {
+            loginError = "Couldn't change this: \(error.localizedDescription)"
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+}
+
+private struct ShortcutRecorder: View {
+    @Binding var key: HotKey
+    let other: HotKey
+    @State private var monitor: Any?
+
+    var body: some View {
+        Button(monitor == nil ? key.label : "Press keys, or Esc") { monitor == nil ? start() : stop() }
+            .onDisappear(perform: stop)
+    }
+
+    private func start() {
+        HotKeyCenter.shared.unregisterAll()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated {
+                if event.keyCode == 53 { stop() } else if let new = HotKey(event: event),
+                    new.code != other.code || new.modifiers != other.modifiers {
+                    key = new
+                    stop()
+                }
+            }
+            return nil
+        }
+    }
+
+    private func stop() {
+        guard let monitor else { return }
+        NSEvent.removeMonitor(monitor)
+        self.monitor = nil
+        NotificationCenter.default.post(name: .reloadShortcuts, object: nil)
+    }
+}
+
+extension Notification.Name { static let reloadShortcuts = Notification.Name("NabReloadShortcuts") }
