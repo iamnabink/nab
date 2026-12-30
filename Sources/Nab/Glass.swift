@@ -15,7 +15,7 @@ enum Glass {
             // Enough tint to keep text readable over a busy window.
             glass.tintColor = NSColor.windowBackgroundColor.withAlphaComponent(0.5)
             glass.contentView = host
-            return glass
+            return rounded(glass)
         }
         #endif
         let blur = NSVisualEffectView()
@@ -27,6 +27,19 @@ enum Glass {
         host.frame = blur.bounds
         blur.addSubview(host)
         return blur
+    }
+
+    /// Keeps the window's corners fully clear. macOS shapes the window's shadow from what's drawn,
+    /// so anything faint left there shows up as a square outline.
+    private static func rounded(_ view: NSView) -> NSView {
+        let clip = NSView()
+        clip.wantsLayer = true
+        clip.layer?.cornerRadius = radius
+        clip.layer?.masksToBounds = true
+        view.autoresizingMask = [.width, .height]
+        view.frame = clip.bounds
+        clip.addSubview(view)
+        return clip
     }
 
     private static var mask: NSImage {
