@@ -23,7 +23,7 @@ final class Preferences: ObservableObject {
         clipboardKey = key("clipboardKey") ?? .clipboard
         clipboardOn = defaults.bool(forKey: "clipboardOn")
         searchProtected = defaults.bool(forKey: "searchProtected")
-        keepFor = defaults.string(forKey: "keepFor").flatMap(Retention.init(rawValue:)) ?? .threeMonths
+        keepFor = defaults.string(forKey: "keepFor").flatMap(Retention.init(rawValue:)) ?? .forever
         pasteDirectly = defaults.bool(forKey: "pasteDirectly")
     }
 
