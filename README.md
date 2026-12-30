@@ -5,7 +5,7 @@
 Nab a folder, nab a clip. A small Mac menu bar app that does two things:
 
 - **Folders:** type part of a folder's name and open it in Terminal.
-- **Clipboard:** search the text, links and images you copied earlier.
+- **Clipboard:** search the text, links, emails, colors, images and files you copied earlier.
 
 ![Searching for folders named shop](docs/folders.png)
 
@@ -16,16 +16,25 @@ Nab a folder, nab a clip. A small Mac menu bar app that does two things:
 | Keys | What they do |
 |---|---|
 | Control + Option + Space | Open folder search |
-| Control + Option + V | Open clipboard history |
+| Command + Shift + C | Open clipboard history |
 | Tab | Switch between the two |
 | Return | Open the folder in Terminal, or copy the item |
 | Command + Return | Show the folder in Finder |
+| Shift + Return | Copy without formatting, or copy the text inside an image |
+| Command + P | Pin or unpin the selected clipboard item |
 | Command + Delete | Delete the selected clipboard item |
 | Escape | Close |
 
-You can change the first two in Settings, from the menu bar icon.
+You can change the first two in Settings, from the menu bar icon. Some apps, including Chrome and Finder, use Command + Shift + C themselves; Nab takes it over while it's running.
 
-## Search tips
+## Clipboard
+
+- Search finds words inside images too, such as screenshots. The text is read on your Mac.
+- Type a kind, such as `image`, `color` or `file`, to see just those.
+- Copied files are remembered by location, so they stop working if you move or delete the original.
+- Pinned items stay at the top and are never dropped.
+
+## Folder search
 
 - Use several words to narrow by path: `work mobile` finds a `mobile` folder somewhere inside `Work`.
 - Use initials: `sm` finds `shop-mobile`.
@@ -58,9 +67,8 @@ open /Applications/Nab.app
 
 - Nab makes no network requests and collects nothing.
 - Clipboard history is off until you turn it on. You can pause or clear it at any time.
-- It keeps the last 200 items in `~/Library/Application Support/Nab`. Only your user account can read the files, but they are **not encrypted**.
+- It keeps the last 200 items, plus any you pin, in `~/Library/Application Support/Nab`. They're encrypted with a key kept in your login keychain.
 - It skips items that apps mark as private, as many password managers do. A password copied from an app that doesn't mark it will be saved.
-- It saves text without formatting, and doesn't save copied files.
 
 Nab asks for Accessibility permission only if you turn on pasting straight into the current app.
 
