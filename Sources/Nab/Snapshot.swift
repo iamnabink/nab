@@ -23,6 +23,8 @@ enum Snapshot {
         folders.showSample(folders: ["shop", "shop/shop-mobile", "shop/shop-api", "clients/coffee-shop", "archive/shop-2024"]
             .map { Folder(path: NSHomeDirectory() + "/Projects/" + $0) })
         render(folders, folder.appendingPathComponent("folders.png"), dark: true)
+        folders.preferences.folderApp = .finder
+        render(folders, folder.appendingPathComponent("folders-finder.png"), dark: false)
 
         let clips = model(scratch.appendingPathComponent("clips"), defaults)
         clips.preferences.clipboardOn = true

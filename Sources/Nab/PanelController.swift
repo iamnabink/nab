@@ -94,7 +94,8 @@ final class PanelController: NSObject, NSWindowDelegate {
             close()
             model.usage.record(folder.path)
             let url = URL(fileURLWithPath: folder.path, isDirectory: true)
-            if alternate { NSWorkspace.shared.activateFileViewerSelecting([url]) } else { openTerminal(at: url) }
+            let app = model.preferences.folderApp
+            open(url, in: alternate ? app.other : app)
         } else if model.mode == .clipboard, let clip = model.clip {
             // Fails when a copied file has been deleted; the preview says so.
             guard watcher.copy(clip, plain: plain) else { return NSSound.beep() }
@@ -103,9 +104,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    private func openTerminal(at url: URL) {
-        guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else { return }
-        NSWorkspace.shared.open([url], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
+    private func open(_ url: URL, in app: FolderApp) {
+        // Finder would launch an app given its path, so show it instead.
+        if app == .finder, NSWorkspace.shared.isFilePackage(atPath: url.path) {
+            return NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
+        guard let location = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else { return }
+        NSWorkspace.shared.open([url], withApplicationAt: location, configuration: NSWorkspace.OpenConfiguration())
     }
 
     private func paste() {

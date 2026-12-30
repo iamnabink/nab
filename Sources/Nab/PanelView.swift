@@ -34,9 +34,39 @@ struct PanelView: View {
                 .font(.system(size: 21, weight: .medium)).foregroundStyle(Color.soft)
             TextField("Search", text: $model.query, prompt: Text(model.mode == .folders ? "Folder name or path" : "Search copied items").foregroundStyle(Color.primary.opacity(0.55)))
                 .textFieldStyle(.plain).font(.system(size: 24)).focused($typing)
+            if model.mode == .folders { appSwitch }
             modeSwitch
         }
         .padding(.leading, 24).padding(.trailing, 16).frame(height: 72)
+    }
+
+    /// Chooses the app folders open in.
+    private var appSwitch: some View {
+        HStack(spacing: 2) {
+            ForEach(FolderApp.allCases, id: \.self) { app in
+                let selected = preferences.folderApp == app
+                Button { preferences.folderApp = app } label: {
+                    Image(nsImage: Self.icon(app)).resizable().frame(width: 22, height: 22)
+                        .opacity(selected ? 1 : 0.5).saturation(selected ? 1 : 0)
+                        .frame(width: 36, height: 32)
+                        .background {
+                            if selected { Capsule().fill(.primary.opacity(0.14)).matchedGeometryEffect(id: "app", in: modes) }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain).focusable(false)
+                .help("Open folders in \(app.rawValue)")
+                .accessibilityLabel("Open folders in \(app.rawValue)")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(4).background(.primary.opacity(0.06), in: Capsule())
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: preferences.folderApp)
+    }
+
+    private static func icon(_ app: FolderApp) -> NSImage {
+        let location = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID)
+        return location.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSWorkspace.shared.icon(for: .application)
     }
 
     private var modeSwitch: some View {
@@ -120,7 +150,7 @@ struct PanelView: View {
     private var footer: some View {
         HStack(spacing: 16) {
             if model.mode == .folders {
-                hint("↩", "Open in Terminal"); hint("⌘↩", "Show in Finder")
+                hint("↩", "Open in \(preferences.folderApp.rawValue)"); hint("⌘↩", "Open in \(preferences.folderApp.other.rawValue)")
             } else if model.needsClipboardConsent {
                 hint("↩", "Turn On History")
             } else {

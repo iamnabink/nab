@@ -1,12 +1,20 @@
 import Foundation
 import NabCore
 
+/// The app a folder opens in when you press Return. Command + Return uses the other one.
+enum FolderApp: String, CaseIterable {
+    case terminal = "Terminal", finder = "Finder"
+    var other: FolderApp { self == .terminal ? .finder : .terminal }
+    var bundleID: String { self == .terminal ? "com.apple.Terminal" : "com.apple.finder" }
+}
+
 @MainActor
 final class Preferences: ObservableObject {
     private let defaults: UserDefaults
 
     @Published var foldersKey: HotKey { didSet { save(foldersKey, "foldersKey") } }
     @Published var clipboardKey: HotKey { didSet { save(clipboardKey, "clipboardKey") } }
+    @Published var folderApp: FolderApp { didSet { defaults.set(folderApp.rawValue, forKey: "folderApp") } }
     /// Off until you turn it on, so nothing is recorded by surprise.
     @Published var clipboardOn: Bool { didSet { defaults.set(clipboardOn, forKey: "clipboardOn") } }
     @Published var keepFor: Retention { didSet { defaults.set(keepFor.rawValue, forKey: "keepFor") } }
@@ -21,6 +29,7 @@ final class Preferences: ObservableObject {
         }
         foldersKey = key("foldersKey") ?? .folders
         clipboardKey = key("clipboardKey") ?? .clipboard
+        folderApp = defaults.string(forKey: "folderApp").flatMap(FolderApp.init(rawValue:)) ?? .terminal
         clipboardOn = defaults.bool(forKey: "clipboardOn")
         searchProtected = defaults.bool(forKey: "searchProtected")
         keepFor = defaults.string(forKey: "keepFor").flatMap(Retention.init(rawValue:)) ?? .forever
