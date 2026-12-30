@@ -36,7 +36,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             model: model, preferences: model.preferences,
             choose: { [weak self] in self?.choose() },
             enableClipboard: { model.preferences.clipboardOn = true; model.refresh() },
-            allowPasting: { [weak self] in self?.close(); Paster.askPermission() }))
+            allowPasting: { [weak self] in self?.close(); Paster.openSettings() }))
     }
 
     func toggle(_ mode: Mode) {

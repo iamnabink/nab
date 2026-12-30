@@ -167,7 +167,7 @@ struct PanelView: View {
             if model.mode == .clipboard, !preferences.clipboardOn, !model.needsClipboardConsent { Text("History paused") }
             if model.mode == .clipboard, !model.needsClipboardConsent, preferences.pasteDirectly, !pasteAllowed() {
                 Button("Allow Pasting…", action: allowPasting).focusable(false)
-                    .help("Lets Nab paste into the app you're using. macOS asks for Accessibility permission.")
+                    .help("Lets Nab paste into the app you're using. Turn on Nab in Privacy & Security > \(Paster.permissionName).")
             }
         }
         .font(.system(size: 12)).foregroundStyle(Color.soft).padding(.horizontal, 24).frame(height: 48)

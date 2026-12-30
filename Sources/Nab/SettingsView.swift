@@ -59,10 +59,10 @@ struct SettingsView: View {
                 }
                 Toggle(isOn: $preferences.pasteDirectly) {
                     Text("Paste straight into the current app")
-                    Text("Needs Accessibility permission.")
+                    Text("Turn on Nab in System Settings > Privacy & Security > \(Paster.permissionName).")
                 }
                 .onChange(of: preferences.pasteDirectly) { _, on in
-                    if on, !Paster.allowed { Paster.askPermission() }
+                    if on, !Paster.allowed { Paster.openSettings() }
                 }
                 Button("Clear History…", role: .destructive) { confirmingClear = true }
                     .confirmationDialog("Clear all clipboard history?", isPresented: $confirmingClear) {
