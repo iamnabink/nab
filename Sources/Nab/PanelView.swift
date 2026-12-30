@@ -169,8 +169,17 @@ struct PanelView: View {
                 Button("Allow Pasting…", action: allowPasting).focusable(false)
                     .help("Lets Nab paste into the app you're using. Turn on Nab in Privacy & Security > \(Paster.permissionName).")
             }
+            if !showsNotice {
+                Text("Made with \(Image(systemName: "heart.fill")) by Nabraj Khadka").font(.system(size: 11)).lineLimit(1)
+            }
         }
         .font(.system(size: 12)).foregroundStyle(Color.soft).padding(.horizontal, 24).frame(height: 48)
+    }
+
+    /// The footer's right side has something more useful to say than the credit.
+    private var showsNotice: Bool {
+        if model.mode == .folders { return model.indexing }
+        return !model.needsClipboardConsent && (!preferences.clipboardOn || (preferences.pasteDirectly && !pasteAllowed()))
     }
 
     private func hint(_ key: String, _ label: String) -> some View {
