@@ -29,6 +29,7 @@ The panel uses Liquid Glass on macOS 26 and later, and a blurred background on m
 | Return | Open the folder in Terminal or Finder, or paste the item |
 | Command + Return | Open the folder in the other app |
 | Shift + Return | Paste without formatting, or paste the text inside an image |
+| Command + C | Copy the text you selected in the preview, or the whole item, without pasting |
 | Command + P | Pin or unpin the selected clipboard item |
 | Command + Delete | Delete the selected clipboard item |
 | Escape | Close |
