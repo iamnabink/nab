@@ -67,7 +67,7 @@ open /Applications/Nab.app
 
 - Nab makes no network requests and collects nothing.
 - Clipboard history is off until you turn it on. You can pause or clear it at any time.
-- It keeps the last 200 items, plus any you pin, in `~/Library/Application Support/Nab`. They're encrypted with a key kept in your login keychain.
+- It keeps up to 1,000 items for 3 months, or as long as you choose in Settings, plus any you pin. They're in `~/Library/Application Support/Nab`, encrypted with a key kept in your login keychain.
 - It skips items that apps mark as private, as many password managers do. A password copied from an app that doesn't mark it will be saved.
 
 Nab asks for Accessibility permission only if you turn on pasting straight into the current app.
