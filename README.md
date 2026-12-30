@@ -1,0 +1,71 @@
+<img src="docs/icon.png" width="96" alt="">
+
+# Nab
+
+Nab a folder, nab a clip. A small Mac menu bar app that does two things:
+
+- **Folders:** type part of a folder's name and open it in Terminal.
+- **Clipboard:** search the text, links and images you copied earlier.
+
+![Searching for folders named shop](docs/folders.png)
+
+![Clipboard history with a preview of the selected item](docs/clipboard.png)
+
+## Shortcuts
+
+| Keys | What they do |
+|---|---|
+| Control + Option + Space | Open folder search |
+| Control + Option + V | Open clipboard history |
+| Tab | Switch between the two |
+| Return | Open the folder in Terminal, or copy the item |
+| Command + Return | Show the folder in Finder |
+| Command + Delete | Delete the selected clipboard item |
+| Escape | Close |
+
+You can change the first two in Settings, from the menu bar icon.
+
+## Search tips
+
+- Use several words to narrow by path: `work mobile` finds a `mobile` folder somewhere inside `Work`.
+- Use initials: `sm` finds `shop-mobile`.
+- Type a path, such as `~/Work/`, to browse it.
+- Folders you open often move up the list.
+
+Nab leaves out Library, hidden folders, and the contents of dependency and build folders such as `node_modules`.
+macOS also hides what's inside Desktop, Documents and Downloads until you turn those on in Settings.
+
+## Install
+
+There's no download yet, so build it yourself. You need macOS 14 or later and Xcode 15 or later.
+
+```bash
+git clone https://github.com/iamnabink/nab.git
+cd nab
+scripts/build-app.sh
+cp -R dist/Nab.app /Applications/
+open /Applications/Nab.app
+```
+
+## Privacy
+
+- Nab makes no network requests and collects nothing.
+- Clipboard history is off until you turn it on. You can pause or clear it at any time.
+- It keeps the last 200 items in `~/Library/Application Support/Nab`. Only your user account can read the files, but they are **not encrypted**.
+- It skips items that apps mark as private, as many password managers do. A password copied from an app that doesn't mark it will be saved.
+- It saves text without formatting, and doesn't save copied files.
+
+Nab asks for Accessibility permission only if you turn on pasting straight into the current app.
+
+## Develop
+
+```bash
+swift test
+```
+
+Search, history and storage are in `Sources/NabCore`. The app itself is in `Sources/Nab`.
+To redraw the screenshots with sample content, run `dist/Nab.app/Contents/MacOS/Nab --snapshot docs`.
+
+## License
+
+[MIT](LICENSE)
