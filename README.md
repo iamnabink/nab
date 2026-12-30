@@ -6,7 +6,7 @@
 
 ![Copying a line of text, finding it in Nab and pasting it into a note](docs/demo.gif)
 
-- **Clipboard history:** search the text, links, emails, colors, images and files you copied earlier, then paste one straight into the app you're using.
+- **Clipboard history:** search the text, links, emails, colors, images and files you copied earlier, then paste one straight into the app you're using, or copy just part of it.
 - **Folder search:** type part of a folder's name and open it in Terminal or Finder.
 - **Private:** history is encrypted and stays on your Mac.
 - **Text in images:** find a screenshot by the words in it, and copy them out.
@@ -42,6 +42,7 @@ You can change the first two in Settings, from the menu bar icon. Some apps, inc
 
 - Search finds words inside images too, such as screenshots. The text is read on your Mac.
 - Type a kind, such as `image`, `color` or `file`, to see just those.
+- To copy part of an item, drag over the text in the preview or double-click a word, then press Command + C. It's saved as its own item.
 - Copied files are remembered by location, so they stop working if you move or delete the original.
 - Pinned items stay at the top and are never dropped.
 
@@ -60,9 +61,13 @@ macOS also hides what's inside Desktop, Documents and Downloads until you turn t
 1. Download the zip from the [latest release](https://github.com/iamnabink/nab/releases/latest) and open it.
 2. Move Nab to your Applications folder and open it. It shows up in the menu bar, not the Dock.
 
-Nab opens by itself when you log in. You can turn that off in Settings.
+From then on, Nab opens by itself when you log in. To stop that, turn off Open Nab at login in Settings.
 
 It's signed and notarized by Apple, and runs on macOS 14 or later on Apple silicon and Intel Macs.
+
+### Update
+
+Nab doesn't check for updates, because it makes no network requests. To update, quit Nab from its menu bar icon, download the latest zip and replace Nab in your Applications folder. Your history and settings are kept.
 
 ### Build it yourself
 
