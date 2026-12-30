@@ -74,8 +74,19 @@ struct SettingsView: View {
                     .onChange(of: launchAtLogin) { _, on in setLogin(on) }
                 if let loginError { Text(loginError).foregroundStyle(.red) }
             }
+            Section {
+            } footer: {
+                VStack(spacing: 6) {
+                    Text("Made with \(Image(systemName: "heart.fill")) by Nabraj Khadka").accessibilityLabel("Made with love by Nabraj Khadka")
+                    HStack(spacing: 14) {
+                        Link("GitHub", destination: URL(string: "https://github.com/iamnabink")!)
+                        Link("nabrajkhadka.com.np", destination: URL(string: "https://www.nabrajkhadka.com.np")!)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
-        .formStyle(.grouped).frame(width: 460, height: 620)
+        .formStyle(.grouped).frame(width: 460, height: 690)
     }
 
     /// A shorter time deletes items straight away, so ask first when it would.
