@@ -102,7 +102,8 @@ struct SettingsView: View {
         guard on != (SMAppService.mainApp.status == .enabled) else { return }
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-            loginError = nil
+            loginError = SMAppService.mainApp.status == .requiresApproval
+                ? "Allow Nab in System Settings > General > Login Items & Extensions." : nil
         } catch {
             loginError = "Couldn't change this: \(error.localizedDescription)"
             launchAtLogin = SMAppService.mainApp.status == .enabled
