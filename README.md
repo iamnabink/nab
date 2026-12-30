@@ -20,12 +20,14 @@ The panel uses Liquid Glass on macOS 26 and later, and a blurred background on m
 | Control + Option + Space | Open folder search |
 | Command + Shift + C | Open clipboard history |
 | Tab | Switch between the two |
-| Return | Open the folder in Terminal, or copy the item |
-| Command + Return | Show the folder in Finder |
+| Return | Open the folder in Terminal or Finder, or copy the item |
+| Command + Return | Open the folder in the other app |
 | Shift + Return | Copy without formatting, or copy the text inside an image |
 | Command + P | Pin or unpin the selected clipboard item |
 | Command + Delete | Delete the selected clipboard item |
 | Escape | Close |
+
+Folders open in Terminal unless you pick Finder with the switch at the top of the panel. Nab remembers your choice.
 
 You can change the first two in Settings, from the menu bar icon. Some apps, including Chrome and Finder, use Command + Shift + C themselves; Nab takes it over while it's running.
 
