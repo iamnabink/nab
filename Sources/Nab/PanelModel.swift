@@ -52,11 +52,27 @@ final class PanelModel: ObservableObject {
         if clipStore.expire(preferences.keepFor) > 0, mode == .clipboard { refresh(keepingSelection: true) }
     }
 
-    func togglePin() {
-        guard let clip else { return }
+    func togglePin(_ clip: Clip) {
         clipStore.togglePin(clip.id)
         refresh(keepingSelection: true)
         selection = clips.firstIndex { $0.id == clip.id } ?? selection
+    }
+
+    /// Only folders you've opened can be removed. Search results come from the disk.
+    var canRemoveFolders: Bool { mode == .folders && query.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    func remove(_ folder: Folder) {
+        let selected = self.folder
+        usage.remove(folder.path)
+        refresh(keepingSelection: true)
+        selection = folders.firstIndex { $0.path == selected?.path } ?? selection
+    }
+
+    func remove(_ clip: Clip) {
+        let selected = self.clip
+        clipStore.delete(clip.id)
+        refresh(keepingSelection: true)
+        selection = clips.firstIndex { $0.id == selected?.id } ?? selection
     }
 
     func refresh(keepingSelection: Bool = false) {
@@ -74,6 +90,7 @@ final class PanelModel: ObservableObject {
             folders = usage.recent()
                 .filter { FileManager.default.fileExists(atPath: $0) }
                 .map(Folder.init(path:))
+            selection = min(selection, max(folders.count - 1, 0))
             return
         }
         let all = all, scores = usage.scores()

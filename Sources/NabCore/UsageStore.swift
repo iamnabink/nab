@@ -15,6 +15,16 @@ public final class UsageStore {
 
     public func record(_ path: String, at now: Date = Date()) {
         entries[path] = Entry(score: score(path, at: now) + 1, last: now)
+        save()
+    }
+
+    /// Forgets a folder. The folder itself isn't touched.
+    public func remove(_ path: String) {
+        entries[path] = nil
+        save()
+    }
+
+    private func save() {
         if let data = try? JSONEncoder().encode(entries) { try? PrivateFile.write(data, to: file) }
     }
 

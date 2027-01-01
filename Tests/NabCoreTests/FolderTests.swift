@@ -83,6 +83,19 @@ final class FolderTests: XCTestCase {
         XCTAssertEqual(store.recent(), ["/u/a"])
     }
 
+    func testRemovedFolderIsForgottenButStaysOnDisk() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("a"), file = root.appendingPathComponent("usage")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let store = UsageStore(file: file)
+        store.record(folder.path); store.record("/u/b")
+        store.remove(folder.path)
+        XCTAssertEqual(UsageStore(file: file).recent(), ["/u/b"])
+        XCTAssertEqual(store.score(folder.path), 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
+    }
+
     func testSearchStaysQuickOnALargeIndex() {
         let folders = (0..<80_000).map { Folder(path: "/Users/me/Work/group\($0 % 300)/project-\($0)/src") }
             + [Folder(path: "/Users/me/Work/needle")]

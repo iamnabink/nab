@@ -104,11 +104,22 @@ struct PanelView: View {
         } else if model.count == 0 {
             Text(emptyMessage).foregroundStyle(Color.soft)
         } else if model.mode == .folders {
-            list(model.folders.indices, id: { model.folders[$0].path }) { FolderRow(folder: model.folders[$0]) }
+            list(model.folders.indices, id: { model.folders[$0].path }) {
+                FolderRow(folder: model.folders[$0])
+            } menu: { index in
+                if model.canRemoveFolders {
+                    let folder = model.folders[index]
+                    Button("Remove from List") { model.remove(folder) }
+                }
+            }
         } else {
             HStack(spacing: 0) {
                 list(model.clips.indices, id: { model.clips[$0].id.uuidString }, doubleClick: true) {
                     ClipRow(clip: model.clips[$0], store: model.clipStore)
+                } menu: { index in
+                    let clip = model.clips[index]
+                    Button(clip.pinned ? "Unpin" : "Pin") { model.togglePin(clip) }
+                    Button("Delete", role: .destructive) { model.remove(clip) }
                 }
                 .frame(width: 320)
                 if let clip = model.clip { ClipPreview(clip: clip, store: model.clipStore) }
@@ -124,8 +135,9 @@ struct PanelView: View {
     }
 
     /// With `doubleClick`, one click only selects, so you can look at the preview first.
-    private func list<Row: View>(
-        _ indices: Range<Int>, id: @escaping (Int) -> String, doubleClick: Bool = false, @ViewBuilder row: @escaping (Int) -> Row
+    private func list<Row: View, Menu: View>(
+        _ indices: Range<Int>, id: @escaping (Int) -> String, doubleClick: Bool = false,
+        @ViewBuilder row: @escaping (Int) -> Row, @ViewBuilder menu: @escaping (Int) -> Menu
     ) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -145,6 +157,7 @@ struct PanelView: View {
                             .simultaneousGesture(TapGesture(count: 2).onEnded {
                                 if doubleClick { model.selection = item.index; choose() }
                             })
+                            .contextMenu { menu(item.index) }
                             .accessibilityAction { model.selection = item.index; choose() }
                             .accessibilityAddTraits(item.index == model.selection ? [.isButton, .isSelected] : .isButton)
                     }
@@ -162,12 +175,13 @@ struct PanelView: View {
         HStack(spacing: 16) {
             if model.mode == .folders {
                 hint("↩", "Open in \(preferences.folderApp.rawValue)"); hint("⌘↩", "Open in \(preferences.folderApp.other.rawValue)")
+                if model.canRemoveFolders, model.folder != nil { hint("⌘X", "Remove") }
             } else if model.needsClipboardConsent {
                 hint("↩", "Turn On History")
             } else {
                 hint("↩", preferences.pasteDirectly && pasteAllowed() ? "Paste" : "Copy"); if let clip = model.clip {
                     if clip.plainText != nil { hint("⇧↩", clip.kind == .image ? "Text in Image" : "Plain Text") }
-                    hint("⌘P", clip.pinned ? "Unpin" : "Pin"); hint("⌘⌫", "Delete")
+                    hint("⌘P", clip.pinned ? "Unpin" : "Pin"); hint("⌘X", "Delete")
                 }
             }
             hint("⇥", model.mode == .folders ? "Clipboard" : "Folders")

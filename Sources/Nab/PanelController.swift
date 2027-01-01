@@ -81,17 +81,27 @@ final class PanelController: NSObject, NSWindowDelegate {
         case kVK_Tab: model.mode = model.mode == .folders ? .clipboard : .folders
         case kVK_Return, kVK_ANSI_KeypadEnter:
             choose(alternate: command, plain: event.modifierFlags.contains(.shift))
-        case kVK_ANSI_P where command && model.mode == .clipboard: model.togglePin()
-        case kVK_Delete where command && model.mode == .clipboard:
-            guard let clip = model.clip else { return true }
-            model.clipStore.delete(clip.id)
-            model.refresh(keepingSelection: true)
+        case kVK_ANSI_P where command && model.mode == .clipboard:
+            if let clip = model.clip { model.togglePin(clip) }
+        case kVK_Delete where command && (model.mode == .clipboard || model.canRemoveFolders): removeSelection()
+        case kVK_ANSI_X where command && (model.mode == .clipboard || model.canRemoveFolders):
+            // Text selected in the search field is cut the usual way.
+            if preview == nil, let editor = panel.firstResponder as? NSTextView, editor.selectedRange().length > 0 { return false }
+            removeSelection()
         case kVK_ANSI_C where command && model.mode == .clipboard: return copySelection()
         default:
             if preview != nil, isTyping(event) { focusSearch() }
             return false
         }
         return true
+    }
+
+    private func removeSelection() {
+        if model.mode == .folders {
+            if let folder = model.folder { model.remove(folder) }
+        } else if let clip = model.clip {
+            model.remove(clip)
+        }
     }
 
     /// Copies what's selected in the preview, or the whole item, without pasting it.
