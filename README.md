@@ -31,7 +31,7 @@ The panel uses Liquid Glass on macOS 26 and later, and a blurred background on m
 | Shift + Return | Paste without formatting, or paste the text inside an image |
 | Command + C | Copy the text you selected in the preview, or the whole item, without pasting |
 | Command + P | Pin or unpin the selected clipboard item |
-| Command + Delete | Delete the selected clipboard item |
+| Command + X or Command + Delete | Delete the selected clipboard item, or remove the selected folder from the list of folders you opened |
 | Escape | Close |
 
 Folders open in Terminal unless you pick Finder with the switch at the top of the panel. Nab remembers your choice.
@@ -45,6 +45,7 @@ You can change the first two in Settings, from the menu bar icon. Some apps, inc
 - Click an item to see it in the preview, or double-click it to paste it.
 - To copy part of an item, drag over the text in the preview or double-click a word, then press Command + C. It's saved as its own item.
 - Copied files are remembered by location, so they stop working if you move or delete the original.
+- Right-click an item to pin or delete it.
 - Pinned items stay at the top and are never dropped.
 
 ## Folder search
@@ -53,6 +54,7 @@ You can change the first two in Settings, from the menu bar icon. Some apps, inc
 - Use initials: `sm` finds `shop-mobile`.
 - Type a path, such as `~/Work/`, to browse it.
 - Folders you open often move up the list.
+- Before you type, the list shows folders you opened. Right-click one to remove it from the list. The folder itself isn't touched, and search still finds it.
 
 Nab leaves out Library, hidden folders, and the contents of dependency and build folders such as `node_modules`.
 macOS also hides what's inside Desktop, Documents and Downloads until you turn those on in Settings.
